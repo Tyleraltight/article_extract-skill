@@ -1,0 +1,7 @@
+ddgs
+tavily-python
+exa_py
+crawl4ai
+requests
+beautifulsoup4
+ebooklib
