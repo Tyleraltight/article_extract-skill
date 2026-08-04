@@ -1,51 +1,53 @@
 ---
 name: article-extract
-description: Hybrid web scraping and book extraction toolkit. Use for: web search with fallback chain (DDG → Exa), page content extraction (Tavily → Exa → crawl4ai), multi-page crawling (crawl4ai), Z-Library book search/download, and EPUB-to-text conversion. Triggers include "search the web", "extract page content", "crawl a site", "download book from zlibrary", "convert epub to text", or any web scraping/book extraction task.
+description: |
+  混合网页抓取与电子书提取工具包。提供多级回退网页搜索（DDG → Exa）、内容提取（Tavily → Exa → crawl4ai）、多页爬取（crawl4ai）、Z-Library 电子书搜索与下载（自动处理 JS 反爬挑战）以及 EPUB 转纯文本功能。
+  触发词：搜索网页、提取页面内容、爬取网站、从 zlibrary 下载电子书、转换 epub 为文本等。
 allowed-tools: Bash(python*), Bash(pip*), Bash(npx agent-browser:*)
 ---
 
-# article-extract — Web Scraping & Book Extraction Skill
+# article-extract — 网页抓取与书籍提取技能
 
-Hybrid fallback scraping toolkit + Z-Library book downloader.
+混合回退抓取工具包 + Z-Library 电子书免登录下载器。
 
-## Quick Start
+## 快速开始
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Web Hybrid Fallback Chain
+## 网页多级回退链路
 
-| Tool | Priority Chain |
-|------|----------------|
-| `web_search(query)` | DDG (free) → Exa |
-| `web_extract(url)` | Tavily (1000/mo) → Exa → crawl4ai |
+| 工具 | 优先级链路 |
+|------|------------|
+| `web_search(query)` | DuckDuckGo（免费）→ Exa |
+| `web_extract(url)` | Tavily（1000次/月）→ Exa → crawl4ai |
 | `web_crawl(url)` | crawl4ai |
 
 ```python
 from article_extract import web_search, web_extract, web_crawl
 
-# Search → [{title, url, snippet}]
-results = web_search("Python asyncio tutorial", num_results=5)
+# 搜索 → [{title, url, snippet}]
+results = web_search("Python asyncio 教程", num_results=5)
 
-# Extract → markdown string
+# 提取 → markdown 字符串
 content = web_extract("https://example.com/article")
 
-# Crawl → [{url, title, markdown}]
+# 爬取 → [{url, title, markdown}]
 pages = web_crawl("https://example.com", max_pages=10)
 ```
 
-### CLI
+### 命令行调用
 
 ```bash
-python web_search.py "your query"
+python web_search.py "你的搜索词"
 python web_extract.py https://example.com
 python web_crawl.py https://example.com
 ```
 
-## Z-Library Book Download
+## Z-Library 电子书下载
 
-### Step 1: Search via API
+### 第一步：通过 API 搜索
 
 ```python
 from zlibrary_api import ZlibraryAPI
@@ -53,34 +55,31 @@ from zlibrary_api import ZlibraryAPI
 api = ZlibraryAPI(email="your@email.com", password="yourpassword", domain="zh.zlib.li")
 api.login()
 
-results = api.search("Antifragile")
+results = api.search("反脆弱")
 for book in results:
     print(f"{book['title']} ({book['extension']}, {book['size']})")
     print(f"  URL: {book['url']}")
 ```
 
-CLI:
+命令行：
 
 ```bash
-python zlibrary_api.py "book title" --email your@email.com --password pass
+python zlibrary_api.py "书名" --email your@email.com --password pass
 ```
 
-### Step 2: Download via agent-browser
+### 第二步：通过 agent-browser 下载
 
-Z-Library download endpoints have JS challenges — use `agent-browser` (NOT Playwright/Selenium) to bypass:
+Z-Library 下载端点具有 JS 挑战 — 使用 `agent-browser` 自动处理：
 
 ```bash
-# Login once, save session
+# 首次登录并保存会话
 npx agent-browser --session-name zlib open "https://zh.zlib.li"
-# ... login flow, then close ...
 
-# Open download URL (JS challenge handled by browser)
+# 打开下载链接（JS 挑战由浏览器自动处理）
 npx agent-browser --session-name zlib open "https://zh.zlib.li/dl/HASH_ID"
-
-# File auto-downloads to default path
 ```
 
-### Step 3: Convert EPUB to Text
+### 第三步：EPUB 转文本
 
 ```python
 from epub2txt import convert
@@ -88,65 +87,32 @@ from epub2txt import convert
 text = convert("/path/to/book.epub", "./output.txt")
 ```
 
-CLI:
+命令行：
 
 ```bash
 python epub2txt.py /tmp/book.epub ./book_extract/output.txt
 ```
 
-### Full Automated Workflow
+## 配置
+
+设置环境变量：
 
 ```bash
-# 1. Search
-python zlibrary_api.py "你一生的故事" --email your@email.com --password pass
-
-# 2. Download via agent-browser with saved session
-npx agent-browser --session-name zlib open "https://zh.zlib.li/dl/HASH_ID"
-
-# 3. Convert (EPUB auto-downloaded to /tmp or agent-browser download dir)
-python epub2txt.py /tmp/downloaded_book.epub ./book_extract/book.txt
+export EXA_API_KEY="你的 Exa 密钥"
+export TAVILY_API_KEY="你的 Tavily 密钥"
+export ZLIB_EMAIL="你的邮箱"
+export ZLIB_PASSWORD="你的密码"
 ```
 
-## Configuration
-
-### Web Tools API Keys
-
-Set via environment variables or edit `config.py`:
+## 依赖说明
 
 ```bash
-export EXA_API_KEY="your-exa-key"
-export TAVILY_API_KEY="your-tavily-key"
+pip install -r requirements.txt
 ```
 
-### Z-Library Credentials
-
-Set via environment variables or pass directly:
-
-```bash
-export ZLIB_EMAIL="your@email.com"
-export ZLIB_PASSWORD="yourpassword"
-```
-
-### Agent Browser Proxy
-
-For users behind a proxy (e.g., GFW):
-
-```bash
-# Configure once in agent-browser.json or pass via CLI
-npx agent-browser --proxy http://127.0.0.1:6922 open <url>
-```
-
-## Dependencies
-
-```
-ddgs tavily-python exa_py crawl4ai requests beautifulsoup4 ebooklib
-```
-
-Or: `pip install -r requirements.txt`
-
-Also requires `agent-browser` for Z-Library downloads:
+如需下载 Z-Library，需额外安装 `agent-browser`：
 
 ```bash
 npm i -g agent-browser
-npx agent-browser install   # first time only
+npx agent-browser install
 ```

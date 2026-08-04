@@ -1,235 +1,91 @@
 # article-extract
 
-[中文](#中文) | [English](#english)
+> 网页抓取频繁受限？一键赋予 AI 从免费搜索、智能回退提取到绕过反爬下载 Z-Library 电子书的全套能力。
+> One-stop solution for web search, content extraction, and Z-Library book downloading with automatic fallbacks.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub stars](https://img.shields.io/github/stars/Tyleraltight/article_extract-skill?style=flat-square)](https://github.com/Tyleraltight/article_extract-skill/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/Tyleraltight/article_extract-skill?style=flat-square)](https://github.com/Tyleraltight/article_extract-skill/network/members)
+[![Last Commit](https://img.shields.io/github/last-commit/Tyleraltight/article_extract-skill?style=flat-square)](https://github.com/Tyleraltight/article_extract-skill/commits/main)
+
+**[中文](#中文) | [English](#english)**
 
 ---
 
-## English
-
-Hybrid web scraping and book extraction toolkit as a Claude Code Skill.
-
-### Features
-
-- **Web Search** — Fallback chain: DuckDuckGo (free) → Exa
-- **Content Extract** — Fallback chain: Tavily (1000/mo) → Exa → crawl4ai
-- **Multi-page Crawl** — crawl4ai powered
-- **Z-Library Download** — eapi search + agent-browser for JS-protected download endpoints
-- **EPUB to Text** — Convert `.epub` files to plain text
-
-### Install
-
-```bash
-pip install -r requirements.txt
-```
-
-For Z-Library downloads, also install agent-browser:
-
-```bash
-npm i -g agent-browser
-npx agent-browser install
-```
-
-### Usage
-
-#### Web Search
-
-```python
-from article_extract import web_search
-
-results = web_search("Python asyncio tutorial", num_results=5)
-for r in results:
-    print(f"{r['title']}\n  {r['url']}\n  {r['snippet'][:80]}")
-```
-
-```bash
-python web_search.py "your query"
-```
-
-#### Content Extract
-
-```python
-from article_extract import web_extract
-
-markdown = web_extract("https://example.com/article")
-print(markdown)
-```
-
-```bash
-python web_extract.py https://example.com
-```
-
-#### Multi-page Crawl
-
-```python
-from article_extract import web_crawl
-
-pages = web_crawl("https://example.com", max_pages=10)
-for p in pages:
-    print(f"{p['title']}: {len(p['markdown'])} chars")
-```
-
-```bash
-python web_crawl.py https://example.com
-```
-
-#### Z-Library Book Download
-
-```bash
-# Step 1: Search via API
-python zlibrary_api.py "Antifragile" --email your@email.com --password pass
-
-# Step 2: Download via agent-browser (handles JS challenges)
-npx agent-browser --session-name zlib open "https://zh.zlib.li/dl/HASH_ID"
-
-# Step 3: Convert EPUB to text
-python epub2txt.py /tmp/book.epub ./output/book.txt
-```
-
-#### EPUB to Text
-
-```bash
-python epub2txt.py input.epub output.txt
-```
-
-### Configuration
-
-Set environment variables:
-
-```bash
-export EXA_API_KEY="your-exa-key"
-export TAVILY_API_KEY="your-tavily-key"
-export ZLIB_EMAIL="your@email.com"
-export ZLIB_PASSWORD="yourpassword"
-```
-
-### Fallback Chains
-
-| Tool | Priority |
-|------|----------|
-| `web_search` | DDG (free) → Exa |
-| `web_extract` | Tavily (1000/mo) → Exa → crawl4ai |
-| `web_crawl` | crawl4ai |
-
-### Dependencies
-
-`ddgs` `tavily-python` `exa_py` `crawl4ai` `requests` `beautifulsoup4` `ebooklib`
-
-### License
-
-MIT
-
----
-
+<a name="中文"></a>
 ## 中文
 
-混合网页抓取 + 书籍提取工具包，以 Claude Code Skill 形式运行。
+### 💡 核心亮点
 
-### 功能
+- **智能搜索回退**：DuckDuckGo（免费优先）→ Exa API
+- **内容抽取回退**：Tavily（免费1000次/月）→ Exa → crawl4ai 本地渲染
+- **Z-Library 电子书下载**：API 搜索 + `agent-browser` 自动绕过 Cloudflare/JS 验证码
+- **EPUB 解析**：一键解包 `.epub` 电子书转换为纯 Markdown/Text
 
-- **网页搜索** — 免费优先：DuckDuckGo → Exa
-- **内容提取** — 多级回退：Tavily（1000次/月）→ Exa → crawl4ai
-- **多页爬取** — 基于 crawl4ai
-- **Z-Library 下书** — eapi 接口搜索 + agent-browser 处理 JS 反爬下载
-- **EPUB 转文本** — 将 `.epub` 文件转换为纯文本
+### 📦 一键安装
 
-### 安装
-
-```bash
-pip install -r requirements.txt
-```
-
-如需 Z-Library 下载功能，还需安装 agent-browser：
+使用 `npx skills` 直接安装到你的 Agent 工具库：
 
 ```bash
-npm i -g agent-browser
-npx agent-browser install
+npx skills add Tyleraltight/article_extract-skill
 ```
 
-### 使用
+### 📋 前置条件
 
-#### 网页搜索
+使用前请确认以下环境依赖：
 
-```python
-from article_extract import web_search
+- [ ] Python 3.8+ 已安装 (`python3 --version`)
+- [ ] 已安装基础依赖包：`pip install -r requirements.txt`
+- [ ] *(可选)* 电子书下载所需 `agent-browser`：`npm i -g agent-browser && npx agent-browser install`
+- [ ] *(可选)* 配置 API Key 环境变量：
+  ```bash
+  export TAVILY_API_KEY="your-key"
+  export EXA_API_KEY="your-key"
+  ```
 
-results = web_search("Python asyncio 教程", num_results=5)
-for r in results:
-    print(f"{r['title']}\n  {r['url']}\n  {r['snippet'][:80]}")
-```
+### 💬 自然语言使用示例
+
+在 AI 终端中直接对 Agent 表达：
+
+- 🔍 `"帮我搜索 Python asyncio 的最佳实践教程"`
+- 📄 `"提取这个网页的正文并整理为 Markdown：https://example.com/article"`
+- 📚 `"在 Z-Library 搜索《反脆弱》并下载 epub 电子书"`
+- 📝 `"将 /tmp/book.epub 转换成纯文本"`
+
+### ❓ 常见问题 (Troubleshooting)
+
+| 问题现象 | 可能原因 | 解决办法 |
+|---------|---------|---------|
+| `Tavily extract failed` | API 配额耗尽或未配置密钥 | 自动降级为 Exa/crawl4ai，或设置 `export TAVILY_API_KEY="your_key"` |
+| Z-Library 下载假死/提示挑战 | 遇到 Cloudflare 或 JS 反爬人机验证 | 确保已安装 `agent-browser`，使用 `npx agent-browser open <url>` 手动完成一次验证 |
+| `epub2txt` 找不到文件 | 文件路径包含中文特殊字符或相对路径不准确 | 建议传入绝对路径，例如 `/Users/name/downloads/book.epub` |
+
+---
+
+<a name="english"></a>
+## English
+
+### 💡 Features
+
+- **Hybrid Web Search**: Free DuckDuckGo search with automatic fallback to Exa API.
+- **Content Extraction**: Tavily (1000 free/mo) → Exa → crawl4ai (local browser render).
+- **Z-Library Downloader**: EAPI search + `agent-browser` for bypassing Cloudflare & JS challenges.
+- **EPUB Parser**: Convert `.epub` files to structured plain text or Markdown.
+
+### 📦 Installation
 
 ```bash
-python web_search.py "你的搜索词"
+npx skills add Tyleraltight/article_extract-skill
 ```
 
-#### 内容提取
+### 📋 Prerequisites
 
-```python
-from article_extract import web_extract
+- [ ] Python 3.8+ (`python3 --version`)
+- [ ] Install requirements: `pip install -r requirements.txt`
+- [ ] *(Optional)* Install `agent-browser` for Z-Library: `npm i -g agent-browser && npx agent-browser install`
 
-markdown = web_extract("https://example.com/article")
-print(markdown)
-```
+### 💬 Usage Examples
 
-```bash
-python web_extract.py https://example.com
-```
-
-#### 多页爬取
-
-```python
-from article_extract import web_crawl
-
-pages = web_crawl("https://example.com", max_pages=10)
-for p in pages:
-    print(f"{p['title']}: {len(p['markdown'])} 字符")
-```
-
-```bash
-python web_crawl.py https://example.com
-```
-
-#### Z-Library 下书
-
-```bash
-# 第一步：通过 API 搜索
-python zlibrary_api.py "反脆弱" --email your@email.com --password pass
-
-# 第二步：用 agent-browser 下载（自动处理 JS 反爬）
-npx agent-browser --session-name zlib open "https://zh.zlib.li/dl/HASH_ID"
-
-# 第三步：EPUB 转文本
-python epub2txt.py /tmp/book.epub ./output/book.txt
-```
-
-#### EPUB 转文本
-
-```bash
-python epub2txt.py input.epub output.txt
-```
-
-### 配置
-
-通过环境变量设置 API 密钥：
-
-```bash
-export EXA_API_KEY="你的 Exa 密钥"
-export TAVILY_API_KEY="你的 Tavily 密钥"
-export ZLIB_EMAIL="你的邮箱"
-export ZLIB_PASSWORD="你的密码"
-```
-
-### 回退链路
-
-| 工具 | 优先级 |
-|------|--------|
-| `web_search` | DDG（免费）→ Exa |
-| `web_extract` | Tavily（1000次/月）→ Exa → crawl4ai |
-| `web_crawl` | crawl4ai |
-
-### 依赖
-
-`ddgs` `tavily-python` `exa_py` `crawl4ai` `requests` `beautifulsoup4` `ebooklib`
-
-### 许可证
-
-MIT
+- *"Search the web for latest React 19 server actions guidance"*
+- *"Extract article content from https://example.com/blog"*
+- *"Search Z-Library for 'Antifragile' and download the epub"*
